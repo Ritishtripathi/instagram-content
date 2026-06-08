@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaTools by Ritish Tripathi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060608;
+  --s1: #0f0f14;
+  --s2: #161620;
+  --border: #1f1f2e;
+  --border2: #2a2a3e;
+  --a1: #e1306c;
+  --a2: #f77737;
+  --a3: #833ab4;
+  --a4: #fcaf45;
+  --text: #eeeef5;
+  --muted: #5c5c75;
+  --muted2: #8888a0;
+  --ok: #2dd4a0;
+  --err: #f87171;
+  --grad: linear-gradient(135deg, #833ab4 0%, #e1306c 50%, #f77737 100%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* NOISE */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.5}
+
+/* BLOBS */
+.blobs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(100px);opacity:.1;animation:blobmove 15s ease-in-out infinite alternate}
+.b1{width:700px;height:700px;background:var(--a3);top:-300px;left:-200px}
+.b2{width:500px;height:500px;background:var(--a1);bottom:-200px;right:-100px;animation-delay:-5s}
+.b3{width:400px;height:400px;background:var(--a2);top:40%;left:50%;animation-delay:-10s}
+@keyframes blobmove{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,30px) scale(1.08)}}
+
+/* LAYOUT */
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 20px}
+
+/* HEADER */
+header{position:relative;z-index:1;text-align:center;padding:52px 20px 36px}
+.brand-pill{display:inline-flex;align-items:center;gap:10px;padding:7px 18px;border-radius:100px;border:1px solid rgba(225,48,108,.3);background:rgba(225,48,108,.07);margin-bottom:22px;animation:slidedown .5s ease both}
+.brand-pill svg{width:16px;height:16px;flex-shrink:0}
+.brand-pill span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--a1)}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,12vw,110px);line-height:.9;letter-spacing:3px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:slidedown .5s ease .08s both}
+.sub{font-size:15px;color:var(--muted2);margin-top:14px;font-weight:400;animation:slidedown .5s ease .16s both}
+@keyframes slidedown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+
+/* TABS */
+.tabs{display:flex;justify-content:center;gap:8px;padding:0 20px 44px;flex-wrap:wrap;position:relative;z-index:1;animation:slidedown .5s ease .24s both}
+.tab{display:flex;align-items:center;gap:7px;padding:11px 22px;border-radius:12px;border:1px solid var(--border2);background:var(--s1);color:var(--muted2);cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;transition:.2s ease;letter-spacing:.3px}
+.tab:hover{border-color:rgba(225,48,108,.35);color:var(--text)}
+.tab.on{background:linear-gradient(135deg,rgba(131,58,180,.18),rgba(225,48,108,.18));border-color:var(--a1);color:var(--text)}
+.tab-ico{font-size:15px}
+
+/* PANELS */
+.panel{display:none;animation:panelin .3s ease both}
+.panel.on{display:block}
+@keyframes panelin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:22px;padding:30px;margin-bottom:18px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--grad);opacity:.3}
+.ch{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.cico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ci-p{background:linear-gradient(135deg,rgba(131,58,180,.25),rgba(225,48,108,.25))}
+.ci-o{background:linear-gradient(135deg,rgba(247,119,55,.25),rgba(225,48,108,.25))}
+.ci-g{background:linear-gradient(135deg,rgba(45,212,160,.2),rgba(0,150,120,.2))}
+.ci-b{background:linear-gradient(135deg,rgba(252,175,69,.25),rgba(225,48,108,.25))}
+.ct{font-size:18px;font-weight:700}
+.cs{font-size:12px;color:var(--muted2);margin-top:3px;font-weight:400}
+
+/* LABEL */
+label.lbl{display:block;font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+/* INPUT */
+.irow{display:flex;gap:8px;margin-bottom:14px}
+.iwrap{position:relative;flex:1}
+.ipfx{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;pointer-events:none;z-index:1}
+input[type=text],input[type=url],input[type=tel],select{width:100%;background:var(--s2);border:1px solid var(--border2);border-radius:11px;padding:13px 14px;color:var(--text);font-family:'Syne',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--a1)}
+input::placeholder{color:var(--muted)}
+input.pfx{padding-left:72px}
+select{appearance:none;cursor:pointer}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:13px 22px;border-radius:11px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;transition:.18s ease;text-decoration:none;white-space:nowrap;letter-spacing:.2px}
+.btn-g{background:var(--grad);color:#fff}
+.btn-g:hover{opacity:.82;transform:translateY(-1px)}
+.btn-g:active{transform:none}
+.btn-s{background:var(--s2);border:1px solid var(--border2);color:var(--text)}
+.btn-s:hover{border-color:var(--a1);color:var(--text)}
+.btn-ok{background:linear-gradient(135deg,#2dd4a0,#059669);color:#fff}
+.btn-ok:hover{opacity:.85}
+.btn-full{width:100%;justify-content:center}
+
+/* STATUS */
+.status{display:none;align-items:center;gap:9px;padding:11px 14px;border-radius:10px;font-size:13px;margin-top:12px;font-weight:600}
+.status.on{display:flex}
+.status.loading{background:rgba(225,48,108,.08);border:1px solid rgba(225,48,108,.2);color:var(--a1)}
+.status.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:var(--err)}
+.status.ok{background:rgba(45,212,160,.08);border:1px solid rgba(45,212,160,.2);color:var(--ok)}
+.spin{width:15px;height:15px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* RESULT */
+.rbox{display:none;background:var(--s2);border:1px solid var(--border2);border-radius:14px;padding:18px;margin-top:14px}
+.rbox.on{display:block;animation:panelin .3s ease both}
+.rlbl{font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+/* MEDIA PLAYER */
+.mbox{background:#000;border-radius:14px;overflow:hidden;margin-bottom:14px;display:none;position:relative}
+.mbox.on{display:block}
+.mbox video,.mbox img{width:100%;display:block;max-height:420px;object-fit:contain}
+
+/* DOWNLOAD BAR */
+.dlbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+
+/* INFO GRID */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.icell{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px}
+.icell-l{font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.icell-v{font-size:14px;font-weight:600;word-break:break-all}
+
+/* COPY */
+.cpbtn{background:none;border:1px solid var(--border2);border-radius:7px;padding:5px 11px;color:var(--muted2);cursor:pointer;font-size:11px;font-family:'Syne',sans-serif;font-weight:600;transition:.2s}
+.cpbtn:hover{border-color:var(--a1);color:var(--a1)}
+.cpbtn.done{border-color:var(--ok);color:var(--ok)}
+
+/* PHONE ROW */
+.prow{display:flex;gap:8px;margin-bottom:14px}
+.psel{width:160px;flex-shrink:0}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.step{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:20px 16px;text-align:center}
+.snum{width:34px;height:34px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;margin:0 auto 10px;color:#fff}
+.stitle{font-size:13px;font-weight:700;margin-bottom:5px}
+.sdesc{font-size:12px;color:var(--muted2);line-height:1.5;font-weight:400}
+
+/* NOTICE */
+.note{background:rgba(247,119,55,.07);border:1px solid rgba(247,119,55,.18);border-radius:10px;padding:11px 15px;font-size:12px;color:var(--a2);margin-top:18px;line-height:1.6;font-weight:400}
+
+/* PROGRESS BAR */
+.pbar-wrap{display:none;margin-top:12px}
+.pbar-wrap.on{display:block}
+.pbar-track{height:6px;background:var(--border2);border-radius:99px;overflow:hidden}
+.pbar-fill{height:100%;width:0%;background:var(--grad);border-radius:99px;transition:width .3s ease}
+.pbar-label{font-size:11px;color:var(--muted2);margin-top:6px;font-family:'JetBrains Mono',monospace}
+
+/* DIVIDER */
+hr.div{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+/* FOOTER */
+footer{position:relative;z-index:1;text-align:center;padding:40px 20px 50px;border-top:1px solid var(--border);margin-top:60px}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:28px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.footer-cr{font-size:12px;color:var(--muted);font-weight:400}
+.footer-cr strong{color:var(--a1);font-weight:700}
+.footer-cr span{color:var(--muted2)}
+
+/* ID result value */
+.id-val{font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--a1);display:flex;align-items:center;justify-content:space-between;gap:12px;word-break:break-all}
+
+/* RESPONSIVE */
+@media(max-width:580px){
+  .steps{grid-template-columns:1fr}
+  .igrid{grid-template-columns:1fr}
+  .irow{flex-direction:column}
+  .prow{flex-direction:column}
+  .psel{width:100%}
+  .tabs{gap:6px}
+  .tab{flex:1 1 calc(50% - 3px);justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="blobs">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+
+<header>
+  <div class="brand-pill">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
+      <rect x="2" y="2" width="20" height="20" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.5" cy="6.5" r="1.2" fill="#e1306c" stroke="none"/>
+    </svg>
+    <span>InstaTools Pro</span>
+  </div>
+  <h1>INSTA<br>TOOLS</h1>
+  <p class="sub">Download Reels · Download Stories · Find ID by Phone — all on one page</p>
+</header>
+
+<div class="tabs">
+  <div class="tab on" onclick="swTab('reels',this)"><span class="tab-ico">🎬</span> Reels</div>
+  <div class="tab" onclick="swTab('stories',this)"><span class="tab-ico">⭕</span> Stories</div>
+  <div class="tab" onclick="swTab('phoneid',this)"><span class="tab-ico">📱</span> Phone → ID</div>
+  <div class="tab" onclick="swTab('userid',this)"><span class="tab-ico">🆔</span> Username → ID</div>
+</div>
+
+<div class="wrap">
+
+<!-- ══════════════ REELS ══════════════ -->
+<div class="panel on" id="panel-reels">
+  <div class="card">
+    <div class="ch"><div class="cico ci-p">🎬</div><div><div class="ct">Download Instagram Reel</div><div class="cs">Paste any reel link — video saves directly on this page</div></div></div>
+    <label class="lbl">Reel URL</label>
+    <div class="irow">
+      <input type="url" id="r-url" placeholder="https://www.instagram.com/reel/DZMVC-CpxuG/..." />
+      <button class="btn btn-g" onclick="dlReel()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Fetch
+      </button>
+    </div>
+    <div class="status loading" id="r-st"><div class="spin"></div><span id="r-stxt">Fetching…</span></div>
+    <div class="pbar-wrap" id="r-prog"><div class="pbar-track"><div class="pbar-fill" id="r-fill"></div></div><div class="pbar-label" id="r-plbl">Downloading…</div></div>
+
+    <div class="rbox" id="r-res">
+      <div class="mbox" id="r-mbox">
+        <video id="r-vid" controls playsinline></video>
+      </div>
+      <div class="dlbar" id="r-dlbar"></div>
+      <div class="igrid" id="r-info"></div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="snum">1</div><div class="stitle">Copy Link</div><div class="sdesc">Tap ··· on reel → Copy Link</div></div>
+    <div class="step"><div class="snum">2</div><div class="stitle">Paste & Fetch</div><div class="sdesc">Paste URL above and click Fetch</div></div>
+    <div class="step"><div class="snum">3</div><div class="stitle">Save Video</div><div class="sdesc">Click Download MP4 — saved to your device</div></div>
+  </div>
+</div>
+
+<!-- ══════════════ STORIES ══════════════ -->
+<div class="panel" id="panel-stories">
+  <div class="card">
+    <div class="ch"><div class="cico ci-o">⭕</div><div><div class="ct">Download Instagram Story</div><div class="cs">Paste story URL — downloads directly here</div></div></div>
+    <label class="lbl">Story URL</label>
+    <div class="irow">
+      <input type="url" id="s-url" placeholder="https://www.instagram.com/stories/username/123456789/" />
+      <button class="btn btn-g" onclick="dlStory()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Fetch
+      </button>
+    </div>
+    <div class="status loading" id="s-st"><div class="spin"></div><span id="s-stxt">Fetching story…</span></div>
+    <div class="pbar-wrap" id="s-prog"><div class="pbar-track"><div class="pbar-fill" id="s-fill"></div></div><div class="pbar-label" id="s-plbl">Downloading…</div></div>
+
+    <div class="rbox" id="s-res">
+      <div class="mbox" id="s-mbox">
+        <video id="s-vid" controls playsinline></video>
+        <img id="s-img" alt="Story" />
+      </div>
+      <div class="dlbar" id="s-dlbar"></div>
+      <div class="igrid" id="s-info"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div class="cico ci-o">👤</div><div><div class="ct">By Username</div><div class="cs">Enter username to fetch their active stories</div></div></div>
+    <label class="lbl">Instagram Username</label>
+    <div class="irow">
+      <div class="iwrap"><span class="ipfx">@</span><input type="text" id="su-name" class="pfx" placeholder="username" /></div>
+      <button class="btn btn-g" onclick="dlStoryUser()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Fetch
+      </button>
+    </div>
+    <div class="status loading" id="su-st"><div class="spin"></div><span id="su-stxt">Looking up…</span></div>
+    <div class="rbox" id="su-res">
+      <div class="dlbar" id="su-dlbar"></div>
+      <div class="igrid" id="su-info"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PHONE ID ══════════════ -->
+<div class="panel" id="panel-phoneid">
+  <div class="card">
+    <div class="ch"><div class="cico ci-g">📱</div><div><div class="ct">Find Instagram ID by Phone Number</div><div class="cs">Uses Instagram's account lookup API</div></div></div>
+    <label class="lbl">Country + Phone Number</label>
+    <div class="prow">
+      <select id="cc" class="psel">
+        <option value="91">🇮🇳 +91 India</option>
+        <option value="1">🇺🇸 +1 USA</option>
+        <option value="44">🇬🇧 +44 UK</option>
+        <option value="92">🇵🇰 +92 Pakistan</option>
+        <option value="880">🇧🇩 +880 Bangladesh</option>
+        <option value="971">🇦🇪 +971 UAE</option>
+        <option value="966">🇸🇦 +966 KSA</option>
+        <option value="49">🇩🇪 +49 Germany</option>
+        <option value="33">🇫🇷 +33 France</option>
+        <option value="55">🇧🇷 +55 Brazil</option>
+        <option value="81">🇯🇵 +81 Japan</option>
+        <option value="7">🇷🇺 +7 Russia</option>
+        <option value="20">🇪🇬 +20 Egypt</option>
+        <option value="234">🇳🇬 +234 Nigeria</option>
+        <option value="62">🇮🇩 +62 Indonesia</option>
+        <option value="60">🇲🇾 +60 Malaysia</option>
+      </select>
+      <input type="tel" id="ph" placeholder="9876543210" style="flex:1" />
+    </div>
+    <button class="btn btn-g btn-full" onclick="lookupPhone()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Find Instagram ID
+    </button>
+    <div class="status loading" id="ph-st"><div class="spin"></div><span id="ph-stxt">Searching…</span></div>
+    <div class="rbox" id="ph-res">
+      <div class="rlbl">Instagram User ID</div>
+      <div class="id-val"><span id="ph-id">—</span><button class="cpbtn" onclick="cp('ph-id',this)">Copy</button></div>
+      <div class="igrid" id="ph-info"></div>
+    </div>
+  </div>
+  <div class="note">🔒 This uses Instagram's public password-reset lookup — same flow used when you forget your password. No credentials are accessed or stored.</div>
+</div>
+
+<!-- ══════════════ USERNAME ID ══════════════ -->
+<div class="panel" id="panel-userid">
+  <div class="card">
+    <div class="ch"><div class="cico ci-b">🆔</div><div><div class="ct">Find Instagram ID by Username</div><div class="cs">Get numeric User ID from any public username</div></div></div>
+    <label class="lbl">Username</label>
+    <div class="irow">
+      <div class="iwrap"><span class="ipfx">@</span><input type="text" id="un" class="pfx" placeholder="instagram_username" /></div>
+      <button class="btn btn-g" onclick="lookupUser()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Lookup
+      </button>
+    </div>
+    <div class="status loading" id="un-st"><div class="spin"></div><span id="un-stxt">Looking up…</span></div>
+    <div class="rbox" id="un-res">
+      <div class="rlbl">Instagram User ID</div>
+      <div class="id-val"><span id="un-id">—</span><button class="cpbtn" onclick="cp('un-id',this)">Copy</button></div>
+      <div class="igrid" id="un-info"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <div class="footer-logo">INSTATOOLS</div>
+  <div class="footer-cr">
+    Copyright &copy; <strong>Ritish Tripathi</strong> &nbsp;·&nbsp; <span>Senior Web Developer</span>
+  </div>
+</footer>
+
+<script>
+// ════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════
+
+function swTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('panel-' + id).classList.add('on');
+  el.classList.add('on');
+}
+
+function setSt(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = 'status ' + type + ' on';
+  const txts = el.querySelectorAll('span');
+  if (txts.length) txts[txts.length - 1].textContent = msg;
+  if (type !== 'loading') setTimeout(() => el.classList.remove('on'), 5000);
+}
+function hideSt(id) { document.getElementById(id).classList.remove('on'); }
+
+function showProg(prefix, pct, label) {
+  document.getElementById(prefix + '-prog').classList.add('on');
+  document.getElementById(prefix + '-fill').style.width = pct + '%';
+  document.getElementById(prefix + '-plbl').textContent = label;
+}
+function hideProg(prefix) { document.getElementById(prefix + '-prog').classList.remove('on'); }
+
+function cp(elId, btn) {
+  const v = document.getElementById(elId).textContent.trim();
+  navigator.clipboard.writeText(v).then(() => {
+    btn.textContent = '✓ Copied'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 2000);
+  });
+}
+
+function esc(url) { return encodeURIComponent(url); }
+
+// Shortcode extractor
+function shortcode(url) {
+  const m = url.match(/\/(reel|p|tv)\/([A-Za-z0-9_-]+)/);
+  return m ? m[2] : null;
+}
+
+// Story ID extractor
+function storyId(url) {
+  const m = url.match(/\/stories\/([^\/]+)\/(\d+)/);
+  return m ? { user: m[1], id: m[2] } : null;
+}
+
+// ════════════════════════════════════════
+// CORS PROXIES — tried in order
+// ════════════════════════════════════════
+
+const PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${esc(url)}`,
+  url => `https://corsproxy.io/?${esc(url)}`,
+  url => `https://api.codetabs.com/v1/proxy?quest=${esc(url)}`,
+  url => `https://proxy.cors.sh/${url}`,
+];
+
+async function proxyFetch(url, opts = {}) {
+  for (const mk of PROXIES) {
+    try {
+      const r = await fetch(mk(url), { ...opts, signal: AbortSignal.timeout(10000) });
+      if (r.ok) return r;
+    } catch (_) {}
+  }
+  throw new Error('All proxies failed');
+}
+
+// ════════════════════════════════════════
+// INSTAGRAM DATA EXTRACTION
+// ════════════════════════════════════════
+
+// Strategy: fetch Instagram page HTML via CORS proxy → parse embedded JSON
+async function getIGData(postUrl) {
+  // Clean the URL
+  const clean = postUrl.split('?')[0].replace(/\/$/, '') + '/?__a=1&__d=dis';
+  
+  // Try direct oembed first (no proxy needed, CORS-safe)
+  try {
+    const oe = await fetch(`https://api.instagram.com/oembed/?url=${esc(postUrl)}&maxwidth=640`, 
+      { signal: AbortSignal.timeout(8000) });
+    if (oe.ok) {
+      const d = await oe.json();
+      // oEmbed gives us thumbnail but not video URL — continue for video
+    }
+  } catch (_) {}
+
+  // Try Instagram's GraphQL endpoint via proxy
+  const sc = shortcode(postUrl);
+  if (!sc) throw new Error('Invalid Instagram URL');
+
+  // Method 1: Instagram page HTML scraping
+  const pageUrl = `https://www.instagram.com/p/${sc}/`;
+  const html = await (await proxyFetch(pageUrl)).text();
+  
+  // Parse JSON from script tags
+  const patterns = [
+    /"video_url":"(https:[^"]+\.mp4[^"]*)"/,
+    /"video_url":"(https:[^"]+)"/,
+    /{"video_url":"(https:[^"]+)"/,
+  ];
+  
+  for (const pat of patterns) {
+    const m = html.match(pat);
+    if (m) {
+      const vidUrl = m[1].replace(/\\u0026/g, '&').replace(/\\/g, '');
+      return { type: 'video', url: vidUrl, shortcode: sc };
+    }
+  }
+
+  // Try to find thumbnail/image at least
+  const imgPat = html.match(/"display_url":"(https:[^"]+)"/);
+  if (imgPat) {
+    return { type: 'image', url: imgPat[1].replace(/\\u0026/g, '&').replace(/\\/g, ''), shortcode: sc };
+  }
+
+  // Method 2: GraphQL API via proxy
+  const gqlUrl = `https://www.instagram.com/graphql/query/?query_hash=b3055c01b4b222b8a47dc12b090e4e64&variables=${esc(JSON.stringify({shortcode:sc}))}`;
+  const gqlResp = await proxyFetch(gqlUrl);
+  const gqlData = await gqlResp.json();
+  const node = gqlData?.data?.shortcode_media;
+  if (node) {
+    if (node.video_url) return { type: 'video', url: node.video_url, shortcode: sc, owner: node.owner?.username, thumb: node.display_url };
+    if (node.display_url) return { type: 'image', url: node.display_url, shortcode: sc, owner: node.owner?.username };
+  }
+
+  throw new Error('Could not extract media. Instagram may require login for this content.');
+}
+
+// ════════════════════════════════════════
+// BLOB DOWNLOAD — saves file on same page
+// ════════════════════════════════════════
+
+async function blobDownload(mediaUrl, filename, prefix, onProgress) {
+  // Try fetching through proxy to get around CORS on CDN
+  const proxyUrl = `https://corsproxy.io/?${esc(mediaUrl)}`;
+  
+  onProgress(5, 'Connecting to media server…');
+  
+  let resp;
+  try {
+    resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(30000) });
+    if (!resp.ok) throw new Error('Proxy fetch failed');
+  } catch (_) {
+    // Try allorigins
+    try {
+      resp = await fetch(`https://api.allorigins.win/raw?url=${esc(mediaUrl)}`, { signal: AbortSignal.timeout(30000) });
+      if (!resp.ok) throw new Error();
+    } catch (__) {
+      // Direct (may work for CDN URLs)
+      resp = await fetch(mediaUrl, { signal: AbortSignal.timeout(30000) });
+    }
+  }
+
+  onProgress(20, 'Reading media data…');
+  
+  const total = +resp.headers.get('Content-Length') || 0;
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let received = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    if (total) {
+      const pct = Math.min(20 + Math.round((received / total) * 75), 95);
+      onProgress(pct, `Downloading… ${(received / 1024 / 1024).toFixed(1)} MB`);
+    } else {
+      onProgress(60, `Downloading… ${(received / 1024 / 1024).toFixed(1)} MB`);
+    }
+  }
+
+  onProgress(98, 'Saving file…');
+  const blob = new Blob(chunks, { type: filename.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg' });
+  const objUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = objUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(objUrl); a.remove(); }, 2000);
+  onProgress(100, 'Done! File saved.');
+  return objUrl;
+}
+
+// ════════════════════════════════════════
+// REEL DOWNLOAD
+// ════════════════════════════════════════
+
+async function dlReel() {
+  const url = document.getElementById('r-url').value.trim();
+  if (!url) { alert('Please paste a Reel URL'); return; }
+
+  setSt('r-st', 'loading', 'Fetching reel data…');
+  document.getElementById('r-res').classList.remove('on');
+  document.getElementById('r-mbox').classList.remove('on');
+  hideProg('r');
+
+  try {
+    const data = await getIGData(url);
+    setSt('r-st', 'loading', 'Preparing download…');
+
+    const sc = data.shortcode;
+    const isVid = data.type === 'video';
+
+    // Show video/image inline
+    if (isVid) {
+      const vid = document.getElementById('r-vid');
+      vid.src = `https://corsproxy.io/?${esc(data.url)}`;
+      document.getElementById('r-mbox').classList.add('on');
+    }
+
+    // Build info grid
+    document.getElementById('r-info').innerHTML = `
+      <div class="icell"><div class="icell-l">Shortcode</div><div class="icell-v" style="color:var(--a1)">${sc}</div></div>
+      <div class="icell"><div class="icell-l">Type</div><div class="icell-v">${isVid ? '🎬 Video' : '🖼️ Image'}</div></div>
+      ${data.owner ? `<div class="icell"><div class="icell-l">Creator</div><div class="icell-v">@${data.owner}</div></div>` : ''}
+      <div class="icell"><div class="icell-l">Status</div><div class="icell-v" style="color:var(--ok)">✓ Ready</div></div>
+    `;
+
+    // Download button
+    const ext = isVid ? 'mp4' : 'jpg';
+    const fname = `reel_${sc}.${ext}`;
+    document.getElementById('r-dlbar').innerHTML = `
+      <button class="btn btn-g" onclick="startReelDl('${data.url}','${fname}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download ${isVid ? 'MP4' : 'Image'}
+      </button>
+    `;
+
+    document.getElementById('r-res').classList.add('on');
+    setSt('r-st', 'ok', '✓ Reel found — click Download to save');
+  } catch (e) {
+    setSt('r-st', 'err', '✗ ' + (e.message || 'Failed to fetch reel'));
+  }
+}
+
+async function startReelDl(mediaUrl, fname) {
+  showProg('r', 1, 'Starting download…');
+  try {
+    await blobDownload(mediaUrl, fname, 'r', (pct, lbl) => showProg('r', pct, lbl));
+    setSt('r-st', 'ok', '✓ Downloaded successfully!');
+  } catch (e) {
+    hideProg('r');
+    setSt('r-st', 'err', '✗ Download failed: ' + e.message);
+  }
+}
+
+// ════════════════════════════════════════
+// STORY DOWNLOAD
+// ════════════════════════════════════════
+
+async function dlStory() {
+  const url = document.getElementById('s-url').value.trim();
+  if (!url) { alert('Please paste a Story URL'); return; }
+
+  setSt('s-st', 'loading', 'Fetching story data…');
+  document.getElementById('s-res').classList.remove('on');
+  hideProg('s');
+
+  try {
+    // Story URLs: /stories/username/storyId/
+    const info = storyId(url);
+    
+    // Try to get story via GraphQL
+    const storyUrl = url.split('?')[0];
+    const html = await (await proxyFetch(storyUrl)).text();
+
+    // Extract video or image from HTML
+    let mediaUrl = null, mediaType = 'image';
+
+    const vidM = html.match(/"video_url":"(https:[^"]+\.mp4[^"]*)"/);
+    if (vidM) { mediaUrl = vidM[1].replace(/\\u0026/g, '&').replace(/\\/g, ''); mediaType = 'video'; }
+
+    if (!mediaUrl) {
+      const imgM = html.match(/"display_url":"(https:[^"]+)"/);
+      if (imgM) { mediaUrl = imgM[1].replace(/\\u0026/g, '&').replace(/\\/g, ''); }
+    }
+
+    if (!mediaUrl) throw new Error('Could not extract story media. Story may have expired or requires login.');
+
+    // Show preview
+    if (mediaType === 'video') {
+      const vid = document.getElementById('s-vid');
+      vid.style.display = 'block';
+      document.getElementById('s-img').style.display = 'none';
+      vid.src = `https://corsproxy.io/?${esc(mediaUrl)}`;
+    } else {
+      const img = document.getElementById('s-img');
+      img.style.display = 'block';
+      document.getElementById('s-vid').style.display = 'none';
+      img.src = `https://corsproxy.io/?${esc(mediaUrl)}`;
+    }
+    document.getElementById('s-mbox').classList.add('on');
+
+    const ext = mediaType === 'video' ? 'mp4' : 'jpg';
+    const uname = info?.user || 'story';
+    const fname = `story_${uname}_${info?.id || Date.now()}.${ext}`;
+
+    document.getElementById('s-dlbar').innerHTML = `
+      <button class="btn btn-g" onclick="startStoryDl('${mediaUrl}','${fname}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download ${mediaType === 'video' ? 'Story Video' : 'Story Image'}
+      </button>
+    `;
+
+    document.getElementById('s-info').innerHTML = `
+      <div class="icell"><div class="icell-l">Account</div><div class="icell-v" style="color:var(--a1)">@${uname}</div></div>
+      <div class="icell"><div class="icell-l">Type</div><div class="icell-v">${mediaType === 'video' ? '🎬 Video' : '🖼️ Image'}</div></div>
+    `;
+
+    document.getElementById('s-res').classList.add('on');
+    setSt('s-st', 'ok', '✓ Story loaded — click Download to save');
+  } catch (e) {
+    setSt('s-st', 'err', '✗ ' + (e.message || 'Failed to fetch story'));
+  }
+}
+
+async function startStoryDl(mediaUrl, fname) {
+  showProg('s', 1, 'Starting download…');
+  try {
+    await blobDownload(mediaUrl, fname, 's', (pct, lbl) => showProg('s', pct, lbl));
+    setSt('s-st', 'ok', '✓ Story downloaded!');
+  } catch (e) {
+    hideProg('s');
+    setSt('s-st', 'err', '✗ Download failed: ' + e.message);
+  }
+}
+
+async function dlStoryUser() {
+  const name = document.getElementById('su-name').value.trim().replace(/^@/, '');
+  if (!name) { alert('Enter a username'); return; }
+  setSt('su-st', 'loading', `Fetching stories for @${name}…`);
+  document.getElementById('su-res').classList.remove('on');
+
+  try {
+    // Get user ID first via public API
+    const userData = await getUserByName(name);
+    const uid = userData.id;
+
+    // Fetch stories via proxy
+    const storiesUrl = `https://i.instagram.com/api/v1/feed/reels_media/?reel_ids=${uid}`;
+    const resp = await proxyFetch(storiesUrl);
+    const json = await resp.json();
+
+    const reels = json?.reels?.[uid]?.items || json?.reels_media?.[0]?.items || [];
+    if (!reels.length) throw new Error('No active stories or account is private');
+
+    let html = '';
+    const items = [];
+    reels.forEach((item, i) => {
+      const isVid = !!item.video_versions;
+      const mUrl = isVid ? item.video_versions[0].url : item.image_versions2.candidates[0].url;
+      const taken = new Date(item.taken_at * 1000).toLocaleString();
+      items.push({ url: mUrl, type: isVid ? 'video' : 'image', idx: i });
+      html += `<div class="icell" style="grid-column:1/-1">
+        <div class="icell-l">Story ${i + 1} · ${taken} · ${isVid ? '🎬 Video' : '🖼️ Image'}</div>
+        <button class="btn btn-g" style="margin-top:8px;font-size:13px;padding:9px 16px" 
+          onclick="startStoryDl('${mUrl}','story_${name}_${i + 1}.${isVid ? 'mp4' : 'jpg'}')">
+          ⬇️ Download Story ${i + 1}
+        </button>
+      </div>`;
+    });
+
+    document.getElementById('su-info').innerHTML = `
+      <div class="icell"><div class="icell-l">Username</div><div class="icell-v" style="color:var(--a1)">@${name}</div></div>
+      <div class="icell"><div class="icell-l">Stories Found</div><div class="icell-v" style="color:var(--ok)">${reels.length}</div></div>
+      ${html}
+    `;
+    document.getElementById('su-res').classList.add('on');
+    setSt('su-st', 'ok', `✓ Found ${reels.length} stories`);
+  } catch (e) {
+    setSt('su-st', 'err', '✗ ' + (e.message || 'Failed'));
+  }
+}
+
+// ════════════════════════════════════════
+// PHONE → ID
+// ════════════════════════════════════════
+
+async function lookupPhone() {
+  const cc = document.getElementById('cc').value;
+  const num = document.getElementById('ph').value.trim().replace(/\D/g, '');
+  if (!num || num.length < 5) { alert('Enter a valid phone number'); return; }
+  const full = '+' + cc + num;
+
+  setSt('ph-st', 'loading', 'Querying Instagram…');
+  document.getElementById('ph-res').classList.remove('on');
+
+  try {
+    // Step 1: Get CSRF token
+    const csrf = await getCsrf();
+    
+    // Step 2: Use forgot password endpoint  
+    const lookupUrl = 'https://www.instagram.com/api/v1/web/accounts/account_recovery_send_ajax/';
+    const body = new URLSearchParams({ phone_number: full, flow: 'nux_pre_confirmed' });
+
+    const resp = await proxyFetch(lookupUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRFToken': csrf,
+        'X-Instagram-AJAX': '1',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: body.toString()
+    });
+
+    const json = await resp.json();
+    
+    if (json?.user_id || json?.obfuscated_email || json?.email || json?.phone_number) {
+      const uid = json.user_id || json?.data?.user_id || '—';
+      showPhoneResult(uid, full, json);
+    } else if (json?.message) {
+      // Account found but different response format
+      showPhoneResult(json.user_id || 'Found (ID hidden)', full, json);
+    } else {
+      throw new Error(json?.errors?.phone_number?.[0] || 'No account linked to this number');
+    }
+  } catch (e) {
+    // Try alternate endpoint
+    try {
+      await lookupPhoneAlt(full);
+    } catch (e2) {
+      setSt('ph-st', 'err', '✗ ' + (e.message || 'Lookup failed'));
+    }
+  }
+}
+
+async function lookupPhoneAlt(full) {
+  const lookupUrl = 'https://www.instagram.com/accounts/account_recovery_send_ajax/';
+  const csrf = await getCsrf();
+  const resp = await proxyFetch(lookupUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrf },
+    body: `phone_number=${esc(full)}&recaptcha_challenge_field=&flow=`
+  });
+  const json = await resp.json();
+  const uid = json?.user_id || json?.data?.user_id;
+  if (uid) showPhoneResult(uid, full, json);
+  else throw new Error(json?.message || 'No account found for this number');
+}
+
+async function getCsrf() {
+  try {
+    const r = await proxyFetch('https://www.instagram.com/');
+    const html = await r.text();
+    const m = html.match(/"csrf_token":"([^"]+)"/);
+    return m ? m[1] : 'missing';
+  } catch (_) { return 'missing'; }
+}
+
+function showPhoneResult(uid, phone, raw) {
+  document.getElementById('ph-id').textContent = uid;
+  const obs = raw?.obfuscated_email || raw?.email || '—';
+  const obp = raw?.phone_number || phone;
+  document.getElementById('ph-info').innerHTML = `
+    <div class="icell"><div class="icell-l">Phone</div><div class="icell-v" style="color:var(--a2)">${phone}</div></div>
+    <div class="icell"><div class="icell-l">User ID</div><div class="icell-v" style="color:var(--ok)">${uid}</div></div>
+    ${obs !== '—' ? `<div class="icell"><div class="icell-l">Email (masked)</div><div class="icell-v">${obs}</div></div>` : ''}
+    <div class="icell"><div class="icell-l">Status</div><div class="icell-v" style="color:var(--ok)">✓ Account Found</div></div>
+  `;
+  document.getElementById('ph-res').classList.add('on');
+  setSt('ph-st', 'ok', '✓ Instagram account found!');
+}
+
+// ════════════════════════════════════════
+// USERNAME → ID
+// ════════════════════════════════════════
+
+async function lookupUser() {
+  const un = document.getElementById('un').value.trim().replace(/^@/, '');
+  if (!un) { alert('Enter a username'); return; }
+  setSt('un-st', 'loading', `Looking up @${un}…`);
+  document.getElementById('un-res').classList.remove('on');
+
+  try {
+    const data = await getUserByName(un);
+    document.getElementById('un-id').textContent = data.id;
+    document.getElementById('un-info').innerHTML = `
+      <div class="icell"><div class="icell-l">Username</div><div class="icell-v" style="color:var(--a1)">@${un}</div></div>
+      <div class="icell"><div class="icell-l">User ID</div><div class="icell-v" style="color:var(--ok)">${data.id}</div></div>
+      ${data.full_name ? `<div class="icell"><div class="icell-l">Full Name</div><div class="icell-v">${data.full_name}</div></div>` : ''}
+      <div class="icell"><div class="icell-l">Account</div><div class="icell-v">${data.is_private ? '🔒 Private' : '🌍 Public'}</div></div>
+      ${data.follower_count ? `<div class="icell"><div class="icell-l">Followers</div><div class="icell-v">${data.follower_count.toLocaleString()}</div></div>` : ''}
+      ${data.media_count ? `<div class="icell"><div class="icell-l">Posts</div><div class="icell-v">${data.media_count.toLocaleString()}</div></div>` : ''}
+    `;
+    document.getElementById('un-res').classList.add('on');
+    setSt('un-st', 'ok', `✓ Found ID for @${un}`);
+  } catch (e) {
+    setSt('un-st', 'err', '✗ ' + (e.message || 'Not found'));
+  }
+}
+
+async function getUserByName(username) {
+  // Method 1: web_profile_info API
+  try {
+    const url = `https://www.instagram.com/api/v1/users/web_profile_info/?username=${username}`;
+    const r = await proxyFetch(url);
+    const d = await r.json();
+    const u = d?.data?.user;
+    if (u?.id) return u;
+  } catch (_) {}
+
+  // Method 2: Profile page scraping
+  const html = await (await proxyFetch(`https://www.instagram.com/${username}/`)).text();
+  
+  const idM = html.match(/"id":"(\d+)"/);
+  const nameM = html.match(/"full_name":"([^"]+)"/);
+  const privM = html.match(/"is_private":(true|false)/);
+  const follM = html.match(/"edge_followed_by":\{"count":(\d+)\}/);
+  const mediaM = html.match(/"edge_owner_to_timeline_media":\{"count":(\d+)/);
+  
+  if (idM) {
+    return {
+      id: idM[1],
+      full_name: nameM ? nameM[1] : '',
+      is_private: privM ? privM[1] === 'true' : false,
+      follower_count: follM ? +follM[1] : null,
+      media_count: mediaM ? +mediaM[1] : null,
+    };
+  }
+  
+  throw new Error(`Could not find user @${username}`);
+}
+
+// ════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ════════════════════════════════════════
+document.getElementById('r-url').addEventListener('keydown', e => { if (e.key === 'Enter') dlReel(); });
+document.getElementById('s-url').addEventListener('keydown', e => { if (e.key === 'Enter') dlStory(); });
+document.getElementById('su-name').addEventListener('keydown', e => { if (e.key === 'Enter') dlStoryUser(); });
+document.getElementById('ph').addEventListener('keydown', e => { if (e.key === 'Enter') lookupPhone(); });
+document.getElementById('un').addEventListener('keydown', e => { if (e.key === 'Enter') lookupUser(); });
+</script>
+</body>
+</html>
